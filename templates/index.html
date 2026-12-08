@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDUSA | Free Fire Like API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0512;
+            --panel-bg: rgba(20, 10, 35, 0.85);
+            --primary: #9d00ff;
+            --primary-glow: rgba(157, 0, 255, 0.5);
+            --secondary: #00ffcc;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(157, 0, 255, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 255, 204, 0.1), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ---------------- PASSWORD PANEL ---------------- */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .auth-box {
+            background: var(--panel-bg);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px var(--primary-glow);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .auth-logo {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .auth-box h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--secondary);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .auth-box input:focus {
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .auth-box button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, var(--primary), #5e0099);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-box button:hover {
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: scale(1.02);
+        }
+
+        /* ---------------- MAIN DASHBOARD ---------------- */
+        #main-dashboard {
+            display: none;
+            padding-bottom: 50px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 30px;
+            background: rgba(10, 5, 18, 0.9);
+            border-bottom: 1px solid rgba(157, 0, 255, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .nav-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(to bottom, rgba(157,0,255,0.1), transparent);
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 0 30px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(157, 0, 255, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .action-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 0 30px;
+            justify-content: center;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(157, 0, 255, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            flex: 1;
+            min-width: 300px;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(157, 0, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary), #5e0099);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:disabled {
+            background: #333;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #result-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+        }
+
+        .result-row span:first-child {
+            color: var(--text-muted);
+        }
+
+        .result-row span:last-child {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(157, 0, 255, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .action-container { flex-direction: column; }
+            nav { padding: 10px 15px; }
+            .nav-title { font-size: 18px; }
+            .stats-grid { padding: 0 15px; }
+            .action-container { padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔒 PASSWORD PANEL -->
+    <div id="auth-screen">
+        <div class="auth-box">
+            <!-- আপনার অ্যানিমে ছবি এখানে বসবে (লিংক পরিবর্তন করে নিতে পারেন) -->
+            <img src="https://i.ibb.co/6PZ4b7F/rimuru-tempest.jpg" alt="MEDUSA Logo" class="auth-logo">
+            <h2>MEDUSA ACCESS</h2>
+            <input type="password" id="pass-input" placeholder="Enter Access Code...">
+            <button onclick="verifyPassword()">UNLOCK</button>
+        </div>
+    </div>
+
+    <!-- 🚀 MAIN DASHBOARD -->
+    <div id="main-dashboard">
+        <!-- Navbar -->
+        <nav>
+            <div class="nav-brand">
+                <img src="https://i.ibb.co/6PZ4b7F/rimuru-tempest.jpg" alt="MEDUSA" class="nav-logo">
+                <span class="nav-title">MEDUSA</span>
+            </div>
+            <div style="color: var(--secondary); font-family: 'Orbitron'; font-size: 14px;">
+                <i class="fas fa-circle" style="color: #00ff00; font-size: 10px; margin-right: 5px;"></i> SYSTEM ONLINE
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hero">
+            <h1>Free Fire Like API</h1>
+            <p>Get Free Fire Likes with 100% Safe & Stable API</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="stats-container">
+            <div class="stat-card">
+                <h3>API Name</h3>
+                <div class="value" style="font-size: 20px;">MEDUSA API</div>
+            </div>
+            <div class="stat-card">
+                <h3>Daily Capacity</h3>
+                <div class="value" id="stat-capacity">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Likes Per Token</h3>
+                <div class="value">30</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Tokens</h3>
+                <div class="value" id="stat-tokens">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Main Action & Info -->
+        <div class="action-container">
+            
+            <!-- 🔥 GET LIKES PANEL -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span style="font-size: 24px;">⚡</span> SEND LIKES
+                </div>
+                <div class="input-group">
+                    <label>Free Fire UID</label>
+                    <input type="number" id="uid-input" placeholder="Enter Player UID (e.g., 123456789)">
+                </div>
+                <div class="input-group">
+                    <label>Server Region</label>
+                    <select id="server-input">
+                        <option value="BD">Bangladesh (BD)</option>
+                        <option value="IND">India (IND)</option>
+                        <option value="BR">Brazil (BR)</option>
+                        <option value="US">United States (US)</option>
+                        <option value="SAC">South America (SAC)</option>
+                        <option value="NA">North America (NA)</option>
+                    </select>
+                </div>
+                <button class="btn-submit" id="btn-like" onclick="sendLikes()">
+                    Send Likes Now
+                </button>
+
+                <!-- Result Box -->
+                <div id="result-panel">
+                    <div class="result-row"><span>Player Nickname:</span> <span id="res-nickname">-</span></div>
+                    <div class="result-row"><span>Likes Before:</span> <span id="res-before">-</span></div>
+                    <div class="result-row"><span>Likes After:</span> <span id="res-after">-</span></div>
+                    <div class="result-row"><span>Likes Given:</span> <span id="res-given" style="color:#00ff00; font-size: 20px;">-</span></div>
+                    <div class="result-row"><span>Status:</span> <span id="res-status">-</span></div>
+                </div>
+            </div>
+
+            <!-- 📊 USAGE PANEL -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span style="font-size: 24px;">📊</span> TODAY'S USAGE
+                </div>
+                <div style="margin-top: 20px;">
+                    <div class="result-row">
+                        <span>Date (UTC):</span> <span id="usage-date">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Capacity:</span> <span id="usage-capacity">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Used:</span> <span id="usage-used" style="color: #ff4444;">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Remaining:</span> <span id="usage-remaining" style="color: #00ffcc;">-</span>
+                    </div>
+                </div>
+                <div style="margin-top: 30px; text-align: center; color: var(--text-muted); font-size: 12px;">
+                    <p>Powered by <strong style="color: var(--primary);">HAFSAN_KUN</strong></p>
+                    <p style="margin-top: 5px;">© 2024 MEDUSA. All rights reserved.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <h2 style="font-family: 'Orbitron'; color: var(--secondary);">PROCESSING LIKES...</h2>
+        <p style="color: #fff; margin-top: 10px;">Please wait, this may take a few seconds.</p>
+    </div>
+
+    <script>
+        // ================= CONFIG =================
+        const API_BASE = ""; // আপনার ডোমেইন (যেমন: http://127.0.0.1:5000)
+        const API_KEY = "hxmhxyhup"; 
+        const ACCESS_PASSWORD = "HK-385-HK";
+        // =========================================
+
+        // পাসওয়ার্ড ভেরিফিকেশন
+        function verifyPassword() {
+            const input = document.getElementById('pass-input').value;
+            if (input === ACCESS_PASSWORD) {
+                document.getElementById('auth-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('auth-screen').style.display = 'none';
+                    document.getElementById('main-dashboard').style.display = 'block';
+                    loadDashboardData(); // ড্যাশবোর্ড ডাটা লোড
+                }, 500);
+            } else {
+                alert("❌ Access Denied! Incorrect Password.");
+            }
+        }
+
+        // এন্টার কী প্রেস করলে পাসওয়ার্ড সাবমিট হবে
+        document.getElementById('pass-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') verifyPassword();
+        });
+
+        // ড্যাশবোর্ড ডাটা লোড (Token Info)
+        async function loadDashboardData() {
+            try {
+                const res = await fetch(`${API_BASE}/token_info?key=${API_KEY}`);
+                const data = await res.json();
+                
+                if(data.total) {
+                    document.getElementById('stat-capacity').innerText = data.total.capacity_today.toLocaleString();
+                    document.getElementById('stat-tokens').innerText = data.total.tokens;
+                    document.getElementById('usage-date').innerText = data.date_utc;
+                    document.getElementById('usage-capacity').innerText = data.total.capacity_today.toLocaleString();
+                    document.getElementById('usage-used').innerText = data.total.used_today;
+                    document.getElementById('usage-remaining').innerText = data.total.remaining_today;
+                }
+            } catch (error) {
+                console.error("Error loading stats:", error);
+            }
+        }
+
+        // লাইক পাঠানোর ফাংশন
+        async function sendLikes() {
+            const uid = document.getElementById('uid-input').value;
+            const server = document.getElementById('server-input').value;
+            const btn = document.getElementById('btn-like');
+
+            if (!uid) {
+                alert("⚠️ Please enter a valid UID!");
+                return;
+            }
+
+            // UI Loading state
+            btn.disabled = true;
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('result-panel').style.display = 'none';
+
+            try {
+                const url = `${API_BASE}/like?key=${API_KEY}&uid=${uid}&server_name=${server}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (res.ok) {
+                    // Result দেখানো
+                    document.getElementById('result-panel').style.display = 'block';
+                    document.getElementById('res-nickname').innerText = data.PlayerNickname || "N/A";
+                    document.getElementById('res-before').innerText = data.LikesbeforeCommand || 0;
+                    document.getElementById('res-after').innerText = data.LikesafterCommand || 0;
+                    document.getElementById('res-given').innerText = data.LikesGivenByAPI || 0;
+                    
+                    if (data.status === 1) {
+                        document.getElementById('res-status').innerText = "✅ Success";
+                        document.getElementById('res-status').style.color = "#00ff00";
+                    } else {
+                        document.getElementById('res-status').innerText = "❌ Failed / Limit Reached";
+                        document.getElementById('res-status').style.color = "#ff4444";
+                    }
+
+                    // আপডেট স্ট্যাটস
+                    loadDashboardData();
+
+                } else {
+                    alert("Error: " + (data.error || "Something went wrong"));
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Network Error! Server might be down.");
+            } finally {
+                // Reset UI
+                btn.disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
